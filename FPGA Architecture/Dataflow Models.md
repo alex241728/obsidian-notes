@@ -26,21 +26,6 @@ tags:
 - ![[mixed_device.png]]
 - This is the most modern ASICs (custom chips) & FPGA systems (More flexible than all streaming hardware)
 
-# Singe-Rate Synchronous Dataflow
-
-- Static operators
-- Data flows through all operators at same rate
-- Efficient in FPGAs
-- Can pipeline to increase parallelism
-- Want cuts:
-	- With equal logic on both sides
-	- With few edges (registers)
-- Can't pipeline a loop
-
-![[single-rate_synchronous_dataflow.png]]
-
----
-
 # Synchronous Dataflow
 
 - What if some operators produce more outputs than input?
@@ -57,7 +42,23 @@ tags:
 
 ---
 
-# Dynamic Streaming Dataflow
+# Single-Rate Synchronous Dataflow
+
+- Static operators
+- Data flows through all operators at same rate
+- Efficient in FPGAs
+- Can pipeline to increase parallelism
+- Want cuts:
+	- With equal logic on both sides
+	- With few edges (registers)
+- Can't pipeline a loop
+
+![[single-rate_synchronous_dataflow.png]]
+
+---
+
+# Dynamic Synchronous Dataflow
+
 - What if time to produce data varies?
 	- E.g. Newton-Raphson iteration
 - What if amount of data varies?
