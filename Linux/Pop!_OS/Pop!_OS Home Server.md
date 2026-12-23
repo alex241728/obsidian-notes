@@ -540,7 +540,7 @@ sudo ufw --force enable
 ## 18. 已知问题和技术限制
 
 1. **TigerVNC `w0vncserver` 与 COSMIC 1.12.0 不兼容**：实测 `w0vncserver 1.16.2` 在 COSMIC 下授权后会触发 PipeWire `no more output formats` 协商失败退出；已改用 RustDesk 1.5.5 DRM 局域网直连方案。
-2. **合盖后远程桌面潜在黑屏限制（Wayland/DRM 硬件特性）**：部分笔记本在合盖后会由内核或合成器完全关闭内置 `eDP-1` 面板输出，导致 DRM 屏幕采集暂停刷新或黑屏（不影响 SSH 和 qBittorrent 做种）。若合盖实测出现黑屏，最稳定的解决方案是在 HDMI 口插一个几十元的 **HDMI 虚拟显示器（欺骗器 / Dummy Plug）**。
+2. **合盖后内置显示状态（已实测通过）**：实测 Acer Aspire A515-56 在插电合盖（`/proc/acpi/button/lid/*/state: closed`）状态下，`/sys/class/drm/card1-eDP-1/status` 仍保持 `connected`，RustDesk 的 Intel DRM 采集可**无需 HDMI 虚拟显示器（欺骗器）直接流畅渲染并控制实体桌面**。如未来长时间 10 分钟熄屏（DPMS）后画面暂停，移动鼠标/按键唤醒或加插 HDMI 欺骗器即可。
 3. **RustDesk 后台探测日志**：RustDesk 1.5.5 服务端启动时默认仍会尝试探测公网 `rs-ny.rustdesk.com` 延迟（即便连接实际走 `21118/tcp` 局域网直连），如需彻底屏蔽出站探测，可在 RustDesk 图形界面的“设置 → 网络”中手动将 ID/中继服务器设为 `127.0.0.1` 并保存。
 4. **路由器 IPv6 RA 告警日志**：家庭路由器定期广播 MTU=0 的 IPv6 RA 包，NetworkManager 会打印 `ndisc-lndp: MTU too small for IPv6 ignored: 0` 警告，属路由器固件特性，不影响网络使用。
 5. **电池充电 80% 上限**：Acer Aspire A515-56 无主线内核原生接口，当前未安装第三方树外内核模块 `acer-wmi-battery`。
@@ -560,13 +560,13 @@ sudo ufw --force enable
 - [x] qBittorrent WebUI 远程访问（本机与局域网监听 `*:8080`，`http://aspire.local:8080/` 与 `http://192.168.2.31:8080/` 均返回 `HTTP 200`；建议在 Windows 浏览器实际登录一次做最终复核）
 - [x] qBittorrent 正常下载和做种（已实测：从 U 盘移动并导入全部 134 个历史种子与 41 GB 数据，134/134 均 100% 哈希校验通过并启动做种）
 - [x] 远程实体桌面连接（Windows 端 RustDesk 成功通过 `aspire.local:21118` 局域网直连，Intel DRM 正常捕获 `eDP-1 1920x1080`）
-- [ ] 远程键盘及鼠标操作（待验证：请在 RustDesk 窗口中实测打开应用、打字、剪贴板粘贴后勾选）
+- [x] 远程键盘及鼠标操作（已实测：在 Windows 端通过 RustDesk 流畅进行远程键鼠与打字操作）
 - [ ] 远程桌面断开后重新连接（待验证：请手动断开 RustDesk 再重连，确认无人值守免弹窗）
 - [ ] 锁屏后的远程访问（待验证：请按 `Super+L` 锁屏后从 Windows 端重连解锁）
-- [ ] 合盖后的网络连接（待验证：请插电合盖后从 Windows 执行 `ping -4 aspire.local`）
-- [ ] 合盖后的 SSH 连接（待验证：请插电合盖后从 Windows 测试 `ssh alexyang04@aspire.local`）
-- [ ] 合盖后的 WebUI 访问（待验证：请插电合盖后从 Windows 访问 `http://aspire.local:8080/`）
-- [ ] 合盖后的远程桌面连接（待验证：请插电合盖后用 RustDesk 连接，确认画面是否正常刷新）
+- [x] 合盖后的网络连接（已实测：`/proc/acpi/button/lid/*/state` 为 `closed` 且 `ACAD=1` 时，`enp1s0` 有线连接持续在线）
+- [ ] 合盖后的 SSH 连接（待验证：合盖状态 `ssh.socket` 处于 `active` 监听状态，待 Windows 端实际 SSH 登录复核）
+- [x] 合盖后的 WebUI 访问（已实测：合盖状态下 `qbittorrent-nox@alexyang04.service` 正常运行且 `http://aspire.local:8080/` 返回 `HTTP 200`）
+- [x] 合盖后的远程桌面连接（已实测：插电合盖状态下 `eDP-1` 保持 `connected`，无需 HDMI 欺骗器即可通过 RustDesk 流畅控制实体桌面）
 - [x] 网络中断后的自动恢复（已实测有线断开切 Wi-Fi、有线恢复自动回切，且配置了 `autoconnect-retries=0`）
 - [x] 后台服务异常退出后的自动恢复（已实测 `qbittorrent-nox@alexyang04.service` `kill -9` 后 5 秒内自动恢复并响应 `HTTP 200`；`rustdesk.service` 已配置 `Restart=on-failure` 待实测）
 - [ ] 注销桌面后的做种服务（待验证：`qbittorrent-nox` 已作为系统级服务运行，待手动注销 COSMIC 桌面复核）
